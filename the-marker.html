@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thẻ marker: hạt mang điện trong điện trường</title>
+<style>body{margin:0;font:16px/1.5 "Be Vietnam Pro","Segoe UI",sans-serif;color:#1d1b22;background:#fff;text-align:center;padding:24px}
+#the{width:130mm;max-width:96vw;display:block;margin:12px auto}button{font:inherit;min-height:44px;padding:0 20px;border-radius:8px;border:0;background:#0b6a6f;color:#fff;cursor:pointer}p{max-width:62ch;margin:8px auto}
+@media print{button,.an{display:none}body{padding:10mm 0}@page{size:A4;margin:10mm}}</style></head><body>
+<button onclick="print()">In thẻ này</button>
+<p class="an">In ở tỉ lệ 100%, giấy trắng không bóng. Giữ nguyên phần viền trắng quanh hình vuông đen. Có thể mở trang này trên một màn hình khác thay cho bản in.</p>
+<svg id="the" viewBox="-15 -15 130 130"></svg>
+<p>Thẻ marker cho thí nghiệm hạt mang điện trong điện trường. Thẻ của bài Cân xoắn Coulomb cũng dùng được. Cạnh hình vuông đen dài 10 cm.</p>
+<script src="js/marker.js"></script><script>document.getElementById('the').innerHTML='<rect x="-15" y="-15" width="130" height="130" fill="#fff"/><rect x="-14.8" y="-14.8" width="129.6" height="129.6" fill="none" stroke="#bbb" stroke-width=".3" stroke-dasharray="2 2"/>'+Marker.svg(100)</script>
+</body></html>

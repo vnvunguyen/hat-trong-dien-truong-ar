@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hạt mang điện trong điện trường AR</title>
+<meta name="description" content="Thí nghiệm AR: chuyển động của hạt mang điện trong điện trường đều giữa hai bản phẳng song song.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kieu.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Hạt mang điện trong điện trường</h1>
+    <nav id="cheDo" aria-label="Chế độ xem">
+      <button data-m="3d" aria-pressed="true">Xem 3D</button>
+      <button data-m="the" aria-pressed="false">AR thẻ marker</button>
+      <button data-m="ban" aria-pressed="false">AR mặt bàn</button>
+    </nav>
+  </header>
+
+  <main id="san">
+    <video id="video" playsinline muted></video>
+    <canvas id="canh"></canvas>
+    <div id="so">
+      <div><span>Thời gian t</span><b id="oT">–</b></div>
+      <div><span id="nX">Quãng ngang x</span><b id="oX">–</b></div>
+      <div><span id="nY">Độ lệch y</span><b id="oY">–</b></div>
+      <div><span>Tốc độ v</span><b id="oV">–</b></div>
+      <p id="cham"></p>
+    </div>
+    <p id="goiY"></p>
+    <div id="day">
+    <div id="bao" role="status"></div>
+    <div id="choi">
+      <button id="phong">Phóng hạt</button>
+      <button id="dung" disabled>Tạm dừng</button>
+      <input id="tua" type="range" min="0" max="1000" value="0" aria-label="Tua chuyển động" disabled>
+    </div>
+    <div id="nutAR">
+      <button id="xoayThe" hidden>Dựng đứng mô hình</button>
+      <button id="doiCam" hidden>Đổi camera</button>
+      <button id="datLai" hidden>Đặt lại vị trí</button>
+      <button id="thoatAR" hidden>Thoát AR</button>
+      <button id="nho" aria-label="Thu nhỏ mô hình">−</button>
+      <button id="to" aria-label="Phóng to mô hình">+</button>
+      <button id="gap" aria-expanded="true">Ẩn bảng</button>
+    </div>
+    </div>
+  </main>
+
+  <aside id="bang">
+    <div id="the" role="tablist">
+      <button role="tab" data-t="tn" aria-selected="true">Thí nghiệm</button>
+      <button role="tab" data-t="sl" aria-selected="false">Số liệu</button>
+      <button role="tab" data-t="dt" aria-selected="false">Đồ thị</button>
+      <button role="tab" data-t="hd" aria-selected="false">Hướng dẫn</button>
+    </div>
+
+    <section id="t-tn">
+      <div class="nhom" id="kieu" role="group" aria-label="Hướng của vận tốc ban đầu">
+        <span>Hướng của v₀ so với đường sức</span>
+        <button data-k="vuong" aria-pressed="true">Vuông góc</button><button data-k="xien" aria-pressed="false">Xiên góc</button><button data-k="doc" aria-pressed="false">Song song</button>
+      </div>
+      <label class="hang"><span>Hạt</span><select id="hat"></select></label>
+      <label class="hang"><span>Hiệu điện thế U <b id="vU"></b></span><input id="U" type="range" min="-500" max="500" step="10" value="200"></label>
+      <label class="hang"><span>Tốc độ ban đầu v₀ <b id="vv0"></b></span><input id="v0" type="range"></label>
+      <label class="hang" id="hgoc" hidden><span>Góc giữa v₀ và bản <b id="vgoc"></b></span><input id="goc" type="range" min="10" max="80" step="1" value="45"></label>
+      <label class="hang"><span>Khoảng cách hai bản d <b id="vd"></b></span><input id="d" type="range" min="2" max="8" step="0.5" value="4"></label>
+      <label class="hang"><span>Chiều dài bản L <b id="vL"></b></span><input id="L" type="range" min="5" max="15" step="1" value="10"></label>
+      <div id="ketqua" aria-live="polite"></div>
+      <div class="haicot" id="khoiMan">
+        <canvas id="manNhin" width="320" height="640" role="img" aria-label="Màn huỳnh quang nhìn thẳng, thước chia đến milimét"></canvas>
+        <div>
+          <p class="nhoTxt">Màn nhìn thẳng, số ghi theo cm, vạch nhỏ 1 mm. Màn cách mép bản 10 cm.</p>
+          <button id="ghi" class="chinh phu">Ghi số đo</button>
+          <button id="thach" class="chinh">Thử thách bắn trúng đích</button>
+        </div>
+      </div>
+      <div id="doanX" hidden>
+        <p class="nhoTxt">Đo U, d, L, v₀, Y rồi tính q/m để biết hạt X là hạt nào.</p>
+        <label class="hang"><span>Hạt X là</span><select id="chonX"></select></label>
+        <div class="nhom"><button id="kiemX">Kiểm tra</button><button id="moiX">Đổi hạt X khác</button></div>
+      </div>
+      <details>
+        <summary>Hiển thị</summary>
+        <label class="hang"><span>Tốc độ chiếu</span><select id="nhanh"><option value="0.4">Chậm</option><option value="1" selected>Vừa</option><option value="2">Nhanh</option></select></label>
+        <label class="ck"><input type="checkbox" id="hv" checked> Vectơ vận tốc v</label>
+        <label class="ck"><input type="checkbox" id="htp"> Thành phần vận tốc theo x và y</label>
+        <label class="ck"><input type="checkbox" id="hF" checked> Vectơ lực F</label>
+        <label class="ck"><input type="checkbox" id="hE" checked> Đường sức điện</label>
+        <label class="ck"><input type="checkbox" id="hnhip" checked> Đánh dấu vị trí sau những khoảng thời gian bằng nhau</label>
+        <label class="ck"><input type="checkbox" id="giu" checked> Giữ vết các lần phóng trước để so sánh</label>
+        <label class="ck"><input type="checkbox" id="saiSo" checked> Có sai số khi đọc màn (±0,5 mm)</label>
+      </details>
+    </section>
+
+    <section id="t-sl" hidden>
+      <p class="ct">q/m = −Y·d·v₀² / [U·L·(L/2 + D)]</p>
+      <p class="nhoTxt">D = 10 cm là khoảng cách từ mép bản đến màn. U là hiệu điện thế giữa bản trên và bản dưới. Y dương khi hạt lệch lên.</p>
+      <label class="ck"><input type="checkbox" id="tuTinh"> Học sinh tự tính q/m, máy kiểm tra (sai lệch cho phép 5%)</label>
+      <div class="cuon"><table id="bangSo"><thead><tr><th>Lần</th><th>Hạt</th><th>U<br>(V)</th><th>d | L<br>(cm)</th><th>v₀<br>(m/s)</th><th>Y<br>(cm)</th><th>q/m<br>(C/kg)</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p id="trong" class="nhoTxt">Chưa có số liệu. Chọn hướng v₀ vuông góc, phóng hạt tới màn rồi bấm Ghi số đo.</p>
+      <div class="nhom"><button id="csv">Tải tệp CSV</button><button id="xoa">Xoá tất cả</button></div>
+    </section>
+
+    <section id="t-dt" hidden>
+      <div class="nhom" id="loai"><button data-g="y" aria-pressed="true">Quỹ đạo y(x)</button><button data-g="x2" aria-pressed="false">y theo x²</button><button data-g="U" aria-pressed="false">Y theo U</button><button data-g="v" aria-pressed="false">Y theo 1/v₀²</button><button data-g="k" aria-pressed="false">Tìm q/m</button></div>
+      <svg id="do" role="img" aria-label="Đồ thị"></svg>
+      <p id="nx"></p>
+    </section>
+
+    <section id="t-hd" hidden>
+      <h2>Tiến trình gợi ý</h2>
+      <ol>
+        <li>Chọn electron, v₀ vuông góc với đường sức. Đoán hạt lệch về bản nào rồi bấm Phóng hạt.</li>
+        <li>Đổi dấu U, đổi sang proton. So sánh chiều của lực F với chiều của E.</li>
+        <li>Nhìn các chấm trắng cách nhau những khoảng thời gian bằng nhau. Theo phương x chúng cách đều, theo phương y thì khoảng cách tăng dần.</li>
+        <li>Mở Đồ thị, xem y(x) và y theo x² để rút ra dạng quỹ đạo.</li>
+        <li>Ghi ít nhất 5 lần đo với U khác nhau, rồi 5 lần với v₀ khác nhau. Dùng đồ thị để tìm q/m.</li>
+        <li>Chọn hạt X, tự đo và tìm xem đó là hạt nào.</li>
+      </ol>
+      <h2>Vì sao quỹ đạo là parabol</h2>
+      <p>Giữa hai bản, điện trường đều có độ lớn E = |U|/d. Lực F = qE không đổi nên gia tốc a = qE/m không đổi và song song với đường sức. Theo phương x không có lực, hạt chuyển động đều: x = v₀t. Theo phương y hạt chuyển động biến đổi đều: y = at²/2. Khử t được y = a·x²/(2v₀²).</p>
+      <p>Ra khỏi hai bản, hạt không còn chịu lực điện nên chuyển động thẳng đều tới màn, với tan α = a·L/v₀².</p>
+      <h2>Khi v₀ song song với đường sức</h2>
+      <p>Hạt chuyển động thẳng, nhanh dần hoặc chậm dần. Công của lực điện bằng độ biến thiên động năng: ½mv² − ½mv₀² = qU′, với U′ là hiệu điện thế giữa điểm đầu và điểm cuối. Nếu bị hãm đủ mạnh, hạt dừng rồi quay lại.</p>
+      <h2>Hạt bụi</h2>
+      <p>Hạt bụi mang điện +10⁻¹³ C, khối lượng 10⁻¹⁰ kg nên trọng lực đáng kể. Hãy tìm U để hạt bay thẳng, khi đó qE = mg. Với electron và các ion, trọng lực nhỏ hơn lực điện hàng tỉ lần nên được bỏ qua.</p>
+      <h2>Dùng AR</h2>
+      <p><b>AR thẻ marker</b> chạy trên iPhone, Android và laptop có camera. Mở <a href="the-marker.html" target="_blank">thẻ marker</a>, in ra hoặc hiện trên màn hình khác, rồi hướng camera vào thẻ.</p>
+      <p><b>AR mặt bàn</b> chạy trên điện thoại Android hỗ trợ ARCore, dùng Chrome. Rê máy để tìm mặt phẳng rồi chạm để đặt mô hình.</p>
+      <h2>Giới hạn của mô hình</h2>
+      <p>Điện trường được coi là đều giữa hai bản và bằng 0 ở ngoài, bỏ qua phần trường ở mép bản. Hạt chuyển động trong chân không, không xét hiệu ứng tương đối tính (ở 4·10⁷ m/s sai lệch khối lượng khoảng 1%). Hạt vẽ to hơn thật rất nhiều và chuyển động được chiếu chậm lại. Độ dài vectơ chỉ minh hoạ, trừ F và P của hạt bụi được vẽ cùng tỉ lệ.</p>
+      <p><a href="phieu-hoc-tap.html" target="_blank">Mở phiếu học tập để in</a></p>
+    </section>
+  </aside>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="js/vat-li.js"></script>
+<script src="js/marker.js"></script>
+<script src="js/mo-hinh.js"></script>
+<script src="js/ar.js"></script>
+<script src="js/ung-dung.js"></script>
+</body>
+</html>
